@@ -138,6 +138,7 @@ REST_FRAMEWORK = {
         "auth_login": "10/min",
         "auth_refresh": "30/min",
         "auth_password_change": "5/hour",
+        "video_upload": "60/hour",
     },
 
     "DEFAULT_SCHEMA_CLASS":
@@ -179,6 +180,24 @@ CORS_ALLOWED_ORIGINS = env_list(
 )
 
 CORS_ALLOW_CREDENTIALS = True
+
+
+# Object storage (RustFS, S3-compatible)
+# The public endpoint is the host baked into presigned URLs; it must be the
+# address the browser can reach. Both default to the local RustFS container.
+
+RUSTFS_ENDPOINT_URL = os.environ.get("RUSTFS_ENDPOINT_URL", "http://localhost:9000")
+RUSTFS_PUBLIC_ENDPOINT_URL = os.environ.get(
+    "RUSTFS_PUBLIC_ENDPOINT_URL", RUSTFS_ENDPOINT_URL
+)
+RUSTFS_ACCESS_KEY = config("RUSTFS_ACCESS_KEY")
+RUSTFS_SECRET_KEY = config("RUSTFS_SECRET_KEY")
+RUSTFS_BUCKET = os.environ.get("RUSTFS_BUCKET", "videos")
+RUSTFS_REGION = os.environ.get("RUSTFS_REGION", "us-east-1")
+RUSTFS_PRESIGN_EXPIRY = config("RUSTFS_PRESIGN_EXPIRY", default=900, cast=int)
+RUSTFS_MAX_UPLOAD_BYTES = config(
+    "RUSTFS_MAX_UPLOAD_BYTES", default=2 * 1024**3, cast=int
+)
 
 
 # Password validation

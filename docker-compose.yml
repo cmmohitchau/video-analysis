@@ -1,15 +1,17 @@
 services:
-  web:
-    build: .
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: storage-node
+    restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "9000:9000"
+      - "9001:9001"
     env_file:
-      - path: .env
-        required: false
-    environment:
-      DJANGO_DEBUG: "True"
-      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
-      DJANGO_CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173"
+      - .env
+
     volumes:
-      - .:/app
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+      - object-store:/data
+    command: /data
+
+volumes:
+  object-store:
